@@ -8,3 +8,4 @@ local
 node_modules
 __pycache__/
 temp/
+.amo-upload-uuid

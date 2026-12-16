@@ -1,0 +1,12 @@
+{
+  "addons": {
+    "speeder@grafmik.gmail.com": {
+      "updates": [
+        {
+          "version": "6.1.1.1",
+          "update_link": "https://github.com/grafmik/Speeder/releases/download/v6.1.1.1/mikspeeder-6.1.1.1.xpi"
+        }
+      ]
+    }
+  }
+}

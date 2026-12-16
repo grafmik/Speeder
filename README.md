@@ -1,3 +1,21 @@
+# MikSpeeder
+
+Fork perso de [Speeder](https://github.com/SoPat712/Speeder) (Firefox).
+Il corrige les vidéos TikTok qui se figent pendant que le son continue :
+Speeder positionnait le parent de la vidéo, et TikTok la dimensionne sur ce
+parent de 0 px de haut.
+
+**Installer :** [mikspeeder-6.1.1.1.xpi](https://github.com/grafmik/Speeder/releases/latest)
+(signé par Mozilla, canal non listé). Firefox le met à jour tout seul via
+`updates.json`. Identifiant distinct de Speeder : les deux peuvent coexister,
+mais il vaut mieux n'en activer qu'un.
+
+Nouvelle version : augmenter `version` dans `extension/manifest.json`,
+`web-ext sign --channel unlisted`, publier le `.xpi` en release GitHub
+`v<version>`, puis ajouter l'entrée dans `updates.json`.
+
+---
+
 # Available for Firefox
 
 [![Add to Firefox](https://img.shields.io/badge/Add%20to-Firefox-orange?logo=firefox&logoColor=white)](https://addons.mozilla.org/firefox/addon/speeder/)
