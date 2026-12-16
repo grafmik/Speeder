@@ -323,14 +323,6 @@ document.addEventListener("DOMContentLoaded", function () {
     window.open(chrome.runtime.getURL("options/options.html"));
   });
 
-  document.querySelector("#about").addEventListener("click", function () {
-    window.open("https://github.com/SoPat712/Speeder");
-  });
-
-  document.querySelector("#feedback").addEventListener("click", function () {
-    window.open("https://github.com/SoPat712/Speeder/issues");
-  });
-
   document.querySelector("#copyDiagnostics").addEventListener("click", function () {
     var report = buildDiagnosticReport();
     if (!report) {
@@ -427,11 +419,6 @@ document.addEventListener("DOMContentLoaded", function () {
         );
       }
     );
-  });
-
-  document.querySelector("#donate").addEventListener("click", function () {
-    this.classList.add("hide");
-    document.querySelector("#donateOptions").classList.remove("hide");
   });
 
   document.querySelector("#enable").addEventListener("click", function () {
