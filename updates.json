@@ -9,6 +9,10 @@
         {
           "version": "6.1.1.2",
           "update_link": "https://github.com/grafmik/Speeder/releases/download/v6.1.1.2/mikspeeder-6.1.1.2.xpi"
+        },
+        {
+          "version": "6.1.1.3",
+          "update_link": "https://github.com/grafmik/Speeder/releases/download/v6.1.1.3/mikspeeder-6.1.1.3.xpi"
         }
       ]
     }
