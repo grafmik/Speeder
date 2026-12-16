@@ -1,13 +1,14 @@
 {
-  "name": "Speeder",
-  "short_name": "Speeder",
-  "version": "6.1.1",
+  "name": "Speeder Mik",
+  "short_name": "Speeder Mik",
+  "version": "6.1.1.1",
   "manifest_version": 2,
-  "description": "Speed up, slow down, advance and rewind HTML5 audio/video with shortcuts (New and improved version of \"Video Speed Controller\")",
-  "homepage_url": "https://github.com/SoPat712/speeder",
+  "description": "Speeder fork: speed up, slow down, advance and rewind HTML5 audio/video with shortcuts. Fixes TikTok videos freezing while audio keeps playing.",
+  "homepage_url": "https://github.com/grafmik/Speeder",
   "browser_specific_settings": {
     "gecko": {
-      "id": "{ed860648-f54f-4dc9-9a0d-501aec4313f5}",
+      "id": "speeder@grafmik.gmail.com",
+      "update_url": "https://raw.githubusercontent.com/grafmik/Speeder/main/updates.json",
       "data_collection_permissions": {
         "required": [
           "none"
