@@ -939,6 +939,79 @@ describe("inject.js media/controller lifecycle regressions", () => {
     expect(document.documentElement.style.isolation).toBe("");
   });
 
+  it("anchors a body-mounted host to the page without positioning <body>", async () => {
+    bootInject();
+    await settleLifecycle();
+
+    // Positioning <body> would move the containing block of every page
+    // element anchored to the viewport, and could never be restored while
+    // another controller exists, since every host lives inside <body>.
+    document.body.style.position = "static";
+    const video = document.createElement("video");
+    video.src = "https://example.org/body-mounted.mp4";
+    setRect(video, makeRect(80, 100, 640, 360));
+    setRect(document.body, makeRect(8, 8, 784, 0));
+    document.body.appendChild(video);
+    Object.defineProperty(window, "scrollY", { configurable: true, value: 50 });
+
+    try {
+      const controller = window.ensureController(video, document.body);
+      expect(controller.div.parentNode).toBe(document.body);
+      expect(document.body.style.position).toBe("static");
+      expect(document.body.style.isolation).toBe("");
+      expect(hostIsGeometrySuppressed(controller.div)).toBe(false);
+      // Absolute against the initial containing block: page coordinates.
+      expect(controller.div.style.top).toBe("150px");
+      expect(controller.div.style.left).toBe("80px");
+      expect(controller.div.style.height).toBe("360px");
+
+      window.removeController(video);
+      expect(document.body.style.position).toBe("static");
+      expect(document.body.style.isolation).toBe("");
+    } finally {
+      Object.defineProperty(window, "scrollY", { configurable: true, value: 0 });
+    }
+  });
+
+  it("keeps an absolute video sized inside a 0px static parent (TikTok)", async () => {
+    bootInject();
+    await settleLifecycle();
+
+    // TikTok: <video style="position:absolute;height:100%"> inside a static,
+    // 0px-tall parent; its size comes from a positioned card further up.
+    const card = document.createElement("div");
+    const playerContainer = document.createElement("div");
+    const mount = document.createElement("div");
+    const video = document.createElement("video");
+    card.style.position = "relative";
+    mount.style.position = "static";
+    video.style.position = "absolute";
+    video.src = "https://example.org/tiktok.mp4";
+    mount.appendChild(video);
+    playerContainer.appendChild(mount);
+    card.appendChild(playerContainer);
+    document.body.appendChild(card);
+    setRect(card, makeRect(16, 16, 523, 931));
+    setBoxMetrics(card, 523, 931);
+    setRect(playerContainer, makeRect(16, 16, 523, 0));
+    setRect(mount, makeRect(16, 16, 523, 0));
+    setBoxMetrics(mount, 523, 0);
+    setRect(video, makeRect(16, 16, 523, 931));
+    Object.defineProperty(video, "offsetParent", {
+      configurable: true,
+      get: () => card
+    });
+
+    const controller = window.ensureController(video, mount);
+    expect(controller.div.parentNode).toBe(mount);
+    // Positioning the parent would collapse the video to 0px tall.
+    expect(mount.style.position).toBe("static");
+    expect(hostIsGeometrySuppressed(controller.div)).toBe(false);
+    expect(controller.div.style.top).toBe("0px");
+    expect(controller.div.style.left).toBe("0px");
+    expect(controller.div.style.height).toBe("931px");
+  });
+
   it.each(["video/mp4", "video/webm", "audio/ogg", "application/ogg"])(
     "preserves native %s document layout while keeping speed controls",
     async (contentType) => {
