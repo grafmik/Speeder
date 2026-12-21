@@ -159,6 +159,22 @@
         value: 0,
         force: false,
         predefined: true
+      },
+      {
+        action: "smaller",
+        code: "KeyW",
+        disabled: false,
+        value: 0,
+        force: false,
+        predefined: false
+      },
+      {
+        action: "bigger",
+        code: "KeyE",
+        disabled: false,
+        value: 0,
+        force: false,
+        predefined: false
       }
     ],
     siteRules: [

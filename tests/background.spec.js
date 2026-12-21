@@ -64,3 +64,43 @@ describe("background toolbar state", () => {
     expect(respond).toHaveBeenLastCalledWith({ paused: false });
   });
 });
+
+describe("background MikSpeeder resize shortcuts migration", () => {
+  afterEach(() => {
+    delete global.chrome;
+  });
+
+  function boot(syncData, localData) {
+    loadHtmlString("<!doctype html><html><body></body></html>");
+    const chrome = createChromeMock({ syncData, localData });
+    global.chrome = chrome;
+    window.chrome = chrome;
+    evaluateScript("extension/background/background.js");
+    return chrome;
+  }
+
+  const shortcut = (action, code) => ({
+    action, code, disabled: false, value: 0, force: false, predefined: false
+  });
+
+  it("adds W / E to a stored shortcut list once", () => {
+    const chrome = boot({ keyBindings: [shortcut("display", "KeyV")] });
+    const stored = chrome.storage.sync._dump().keyBindings;
+    expect(stored.map((b) => b.action + ":" + b.code)).toEqual([
+      "display:KeyV", "smaller:KeyW", "bigger:KeyE"
+    ]);
+    expect(chrome.storage.local._dump().mikResizeShortcutsAdded).toBe(true);
+  });
+
+  it("leaves keys already used and does not run twice", () => {
+    let chrome = boot({ keyBindings: [shortcut("louder", "KeyW")] });
+    expect(chrome.storage.sync._dump().keyBindings.map((b) => b.action + ":" + b.code))
+      .toEqual(["louder:KeyW", "bigger:KeyE"]);
+
+    chrome = boot(
+      { keyBindings: [shortcut("display", "KeyV")] },
+      { mikResizeShortcutsAdded: true }
+    );
+    expect(chrome.storage.sync._dump().keyBindings).toHaveLength(1);
+  });
+});

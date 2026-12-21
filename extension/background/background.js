@@ -41,6 +41,52 @@ chrome.storage.local.get([RESIZE_BUTTONS_FLAG], function(local) {
   });
 });
 
+// MikSpeeder: one-time W / E shortcuts for the resize actions, added to
+// stored shortcut lists (fresh installs get them from the defaults). A key
+// already used by another shortcut is left alone.
+var RESIZE_SHORTCUTS_FLAG = "mikResizeShortcutsAdded";
+chrome.storage.local.get([RESIZE_SHORTCUTS_FLAG], function(local) {
+  if (chrome.runtime.lastError || (local && local[RESIZE_SHORTCUTS_FLAG])) return;
+  chrome.storage.sync.get(["keyBindings"], function(sync) {
+    if (chrome.runtime.lastError) return;
+    var markDone = function() {
+      var flag = {};
+      flag[RESIZE_SHORTCUTS_FLAG] = true;
+      chrome.storage.local.set(flag);
+    };
+    var bindings = sync && sync.keyBindings;
+    if (!Array.isArray(bindings) || bindings.length === 0) {
+      markDone();
+      return;
+    }
+    bindings = bindings.slice();
+    var changed = false;
+    [["smaller", "KeyW"], ["bigger", "KeyE"]].forEach(function(pair) {
+      var taken = bindings.some(function(b) {
+        return b && (b.action === pair[0] ||
+          (b.code === pair[1] && b.disabled !== true));
+      });
+      if (taken) return;
+      bindings.push({
+        action: pair[0],
+        code: pair[1],
+        disabled: false,
+        value: 0,
+        force: false,
+        predefined: false
+      });
+      changed = true;
+    });
+    if (!changed) {
+      markDone();
+      return;
+    }
+    chrome.storage.sync.set({ keyBindings: bindings }, function() {
+      if (!chrome.runtime.lastError) markDone();
+    });
+  });
+});
+
 chrome.storage.sync.get(["enabled"], function(storage) {
   if (!chrome.runtime.lastError) setToolbarIcon(storage.enabled !== false);
 });

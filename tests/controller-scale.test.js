@@ -108,6 +108,21 @@ describe("controller size (smaller / bigger)", () => {
     expect(controllerOf(video).style.getPropertyValue("scale")).toBe("2");
   });
 
+  it("resizes with the default W / E shortcuts", async () => {
+    bootInject();
+    await flushAsyncWork(4);
+    const video = controlledVideo();
+    const press = (key, code) =>
+      video.dispatchEvent(
+        new KeyboardEvent("keydown", { key, code, bubbles: true, cancelable: true })
+      );
+    press("e", "KeyE");
+    press("e", "KeyE");
+    expect(controllerOf(video).style.getPropertyValue("scale")).toBe("1.2");
+    press("w", "KeyW");
+    expect(controllerOf(video).style.getPropertyValue("scale")).toBe("1.1");
+  });
+
   it("restores the stored factor on new controllers", async () => {
     bootInject({ mikControllerScale: 1.5 });
     await flushAsyncWork(4);
