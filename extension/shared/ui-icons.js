@@ -36,6 +36,11 @@ var vscUiIconPaths = {
   jump:
     '<polyline points="9 10 4 15 9 20"/><path d="M20 4v7a4 4 0 0 1-4 4H4"/>',
   nudge: '<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>',
+  /** Lucide a-arrow-up / a-arrow-down — controller size */
+  bigger:
+    '<path d="M3.5 13h6"/><path d="m2 16 4.5-9 4.5 9"/><path d="M18 16V7"/><path d="m14 11 4-4 4 4"/>',
+  smaller:
+    '<path d="M3.5 13h6"/><path d="m2 16 4.5-9 4.5 9"/><path d="M18 7v9"/><path d="m14 12 4 4 4-4"/>',
   /** Lucide check — subtitle nudge on */
   subtitleNudgeOn: '<path d="M20 6 9 17l-5-5"/>',
   /** Lucide x — subtitle nudge off */

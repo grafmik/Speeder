@@ -604,7 +604,9 @@ var controllerButtonDefs = {
   softer: { label: "", name: "Decrease volume", className: "" },
   mark: { label: "", name: "Mark position", className: "" },
   jump: { label: "", name: "Jump to marked position", className: "" },
-  settings: { label: "", name: "Open Speeder settings", className: "" }
+  settings: { label: "", name: "Open Speeder settings", className: "" },
+  smaller: { label: "", name: "Smaller controller", className: "" },
+  bigger: { label: "", name: "Bigger controller", className: "" }
 };
 
 function createDefaultBinding(action, code, value) {
@@ -717,6 +719,68 @@ function applyControllerMargins(controller) {
   controller.style.marginRight = mr + "px";
   controller.style.marginBottom = mb + "px";
   controller.style.marginLeft = ml + "px";
+}
+
+/*
+ * Controller size (MikSpeeder). One factor for every site, kept in
+ * storage.local and changed by the "smaller" / "bigger" actions. It uses the
+ * standalone `scale` property, not `transform`, which already carries the
+ * location translate. With the origin at the anchor point (top/left), each
+ * location keeps its corner: the translate percentages scale with the box.
+ */
+var CONTROLLER_SCALE_KEY = "mikControllerScale";
+var CONTROLLER_SCALE_MIN = 0.5;
+var CONTROLLER_SCALE_MAX = 3;
+var CONTROLLER_SCALE_STEP = 0.1;
+var controllerScale = 1;
+// Writes made by this frame still to come back through storage.onChanged.
+// Rapid clicks would otherwise be undone by the echo of an older write.
+var controllerScalePendingEchoes = 0;
+
+function normalizeControllerScale(value) {
+  var n = Number(value);
+  if (!Number.isFinite(n)) return 1;
+  n = Math.round(n * 10) / 10;
+  return Math.min(CONTROLLER_SCALE_MAX, Math.max(CONTROLLER_SCALE_MIN, n));
+}
+
+function applyControllerScale(controller) {
+  if (!controller || !controller.style) return;
+  if (controllerScale === 1) {
+    controller.style.removeProperty("scale");
+    controller.style.removeProperty("transform-origin");
+  } else {
+    controller.style.setProperty("scale", String(controllerScale));
+    controller.style.setProperty("transform-origin", "0 0");
+  }
+}
+
+function applyControllerScaleToAll() {
+  (tc.mediaElements || []).forEach(function(v) {
+    if (v && v.vsc) applyControllerScale(getControllerElement(v.vsc));
+  });
+}
+
+function changeControllerScale(direction) {
+  var next = normalizeControllerScale(
+    controllerScale + direction * CONTROLLER_SCALE_STEP
+  );
+  if (next === controllerScale) return; // at a limit: nothing to write
+  controllerScale = next;
+  applyControllerScaleToAll();
+  var update = {};
+  update[CONTROLLER_SCALE_KEY] = controllerScale;
+  controllerScalePendingEchoes++;
+  chrome.storage.local.set(update);
+}
+
+function handleControllerScaleChange(change) {
+  if (controllerScalePendingEchoes > 0) {
+    controllerScalePendingEchoes--;
+    return;
+  }
+  controllerScale = normalizeControllerScale(change && change.newValue);
+  applyControllerScaleToAll();
 }
 
 function getNextControllerLocation(location) {
@@ -2974,7 +3038,8 @@ function scheduleRuntimeSettingsReload() {
 
 function loadInitialLocalSettings(attempt, callback) {
   chrome.storage.local.get(
-    ["customButtonIcons", "rememberedSpeeds", "rememberedSpeedsResetAt"],
+    ["customButtonIcons", "rememberedSpeeds", "rememberedSpeedsResetAt",
+      CONTROLLER_SCALE_KEY],
     function(localStorage) {
       var readFailed = Boolean(chrome.runtime.lastError);
       if (readFailed && attempt < 3) {
@@ -3155,6 +3220,10 @@ function loadInitialRuntimeSettings(attempt) {
         loc && loc.rememberedSpeedsResetAt
       );
       replaceRememberedSpeeds(loc && loc.rememberedSpeeds);
+      controllerScale = normalizeControllerScale(
+        loc && loc[CONTROLLER_SCALE_KEY]
+      );
+      applyControllerScaleToAll();
 
     if (!window.vscCustomIconListener) {
       window.vscCustomIconListener = true;
@@ -3213,6 +3282,9 @@ function loadInitialRuntimeSettings(attempt) {
         }
 
         if (area !== "local") return;
+        if (changes[CONTROLLER_SCALE_KEY]) {
+          handleControllerScaleChange(changes[CONTROLLER_SCALE_KEY]);
+        }
         if (changes.rememberedSpeedsResetAt) {
           window.vscRememberedSpeedsGeneration =
             (Number(window.vscRememberedSpeedsGeneration) || 0) + 1;
@@ -4940,6 +5012,7 @@ function defineVideoController() {
       controller,
       this.controllerLocation
     );
+    applyControllerScale(controller);
 
     var dragHandle = doc.createElement("span");
     dragHandle.dataset.action = "drag";
@@ -6183,6 +6256,14 @@ function runAction(action, value, e) {
     mediaTagsToProcess = resolveActionMediaTargets(e, specificVideo);
   }
   if (mediaTagsToProcess.length === 0 && action !== "display") return;
+
+  if (action === "smaller" || action === "bigger") {
+    changeControllerScale(action === "bigger" ? 1 : -1);
+    mediaTagsToProcess.forEach(function(v) {
+      if (v.vsc) showController(v.vsc.div, 2000, true);
+    });
+    return;
+  }
 
   if (action === "toggleSubtitleNudge" && mediaTagsToProcess.length > 0) {
     subtitleNudgeToggleValue = !isSubtitleNudgeEnabledForVideo(

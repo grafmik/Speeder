@@ -26,7 +26,7 @@ document.addEventListener("DOMContentLoaded", function () {
   };
 
   var defaultButtons = vscGetDefaultButtonIds();
-  var popupExcludedButtonIds = new Set(["settings"]);
+  var popupExcludedButtonIds = new Set(["settings", "smaller", "bigger"]);
   var renderToken = 0;
   var forceLastSavedSpeedControlledBySiteRule = null;
   var selectedFrameToken = null;

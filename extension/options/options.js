@@ -68,8 +68,10 @@ var controllerButtonDefs = {
   mark:     { icon: "\u2691", name: "Set marker" },
   jump:     { icon: "\u21E5", name: "Jump to marker" },
   settings: { icon: "\u2699", name: "Settings" },
+  smaller:  { icon: "A\u2193", name: "Smaller controller" },
+  bigger:   { icon: "A\u2191", name: "Bigger controller" },
 };
-var popupExcludedButtonIds = new Set(["settings"]);
+var popupExcludedButtonIds = new Set(["settings", "smaller", "bigger"]);
 
 /** Lucide picker only — not control-bar blocks (chip uses subtitleNudgeOn/Off). */
 var lucideSubtitleNudgeActionLabels = {
@@ -234,7 +236,9 @@ const actionLabels = {
   louder: "Increase volume",
   softer: "Decrease volume",
   mark: "Set marker",
-  jump: "Jump to marker"
+  jump: "Jump to marker",
+  smaller: "Smaller controller",
+  bigger: "Bigger controller"
 };
 
 const speedBindingActions = ["slower", "faster", "fast", "softer", "louder"];
@@ -280,7 +284,9 @@ const customActionsNoValues = [
   "pause",
   "mark",
   "jump",
-  "toggleSubtitleNudge"
+  "toggleSubtitleNudge",
+  "smaller",
+  "bigger"
 ];
 
 function refreshAddShortcutSelector() {

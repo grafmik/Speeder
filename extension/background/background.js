@@ -18,6 +18,29 @@ function getMessageTabId(request, sender) {
     : null;
 }
 
+// MikSpeeder: the "smaller" / "bigger" controller buttons replace a userscript
+// that added them to the bar. Add them once to the existing bar; after that,
+// the user's choice in the options page wins.
+var RESIZE_BUTTONS_FLAG = "mikResizeButtonsAdded";
+chrome.storage.local.get([RESIZE_BUTTONS_FLAG], function(local) {
+  if (chrome.runtime.lastError || (local && local[RESIZE_BUTTONS_FLAG])) return;
+  chrome.storage.sync.get(["controllerButtons"], function(sync) {
+    if (chrome.runtime.lastError) return;
+    var buttons = Array.isArray(sync && sync.controllerButtons)
+      ? sync.controllerButtons.slice()
+      : ["rewind", "slower", "faster", "advance", "display"];
+    ["smaller", "bigger"].forEach(function(id) {
+      if (buttons.indexOf(id) === -1) buttons.push(id);
+    });
+    chrome.storage.sync.set({ controllerButtons: buttons }, function() {
+      if (chrome.runtime.lastError) return;
+      var flag = {};
+      flag[RESIZE_BUTTONS_FLAG] = true;
+      chrome.storage.local.set(flag);
+    });
+  });
+});
+
 chrome.storage.sync.get(["enabled"], function(storage) {
   if (!chrome.runtime.lastError) setToolbarIcon(storage.enabled !== false);
 });
