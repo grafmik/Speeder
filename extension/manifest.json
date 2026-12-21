@@ -1,7 +1,7 @@
 {
   "name": "MikSpeeder",
   "short_name": "MikSpeeder",
-  "version": "6.1.1.4",
+  "version": "6.1.1.5",
   "manifest_version": 2,
   "description": "Speeder fork: speed up, slow down, advance and rewind HTML5 audio/video with shortcuts. Fixes TikTok videos freezing while audio keeps playing.",
   "homepage_url": "https://github.com/grafmik/Speeder",
